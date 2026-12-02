@@ -599,10 +599,13 @@ html body.eh-perfil.tem-banner::after{background:var(--brilho),var(--banner) cen
 .imagem-viewer .viewer-fechar{position:absolute;top:-16px;right:-16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:var(--azul-esc);color:#fff;font-size:1.4rem;cursor:pointer;z-index:2;}
 
 /* Atualização Amizarte: grupo, links públicos, banner e eventos */
-.grupo-topo{position:relative;margin:14px 0 4px;border:1px solid var(--linha);border-radius:var(--raio-g);overflow:hidden;min-height:170px;background:linear-gradient(110deg,rgba(8,10,28,.18),rgba(8,10,28,.72)),url('./banner-grupo.jpg') center/cover no-repeat}.grupo-topo-conteudo{position:relative;z-index:1;padding:24px;min-height:170px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;background:linear-gradient(180deg,transparent 20%,rgba(8,10,28,.7))}.grupo-topo h1{margin:0;color:#fff;font-size:clamp(1.4rem,4vw,2.5rem);text-shadow:0 2px 12px #0008}.grupo-topo p{margin:4px 0 0;color:#fff;opacity:.9}.grupo-topo .btn{background:#fff;color:#20120f;border-color:#fff}.linktree{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.linktree a,.linktree button{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--linha);border-radius:999px;background:var(--s1);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.perfil-link{margin-top:8px;color:var(--tinta2);font-size:.78rem;word-break:break-all}.evento-acoes{display:flex;gap:6px;margin-left:auto}.evento-acoes button{border:1px solid var(--linha);border-radius:10px;background:transparent;color:var(--ink);padding:4px 8px;cursor:pointer}.cal-form{display:grid;gap:4px}.cal-form input,.cal-form textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+.grupo-topo{position:relative;margin:14px 0 -68px;border:1px solid var(--linha);border-radius:var(--raio-g);overflow:hidden;min-height:270px;background:linear-gradient(110deg,color-mix(in srgb,var(--bg) 18%,transparent),color-mix(in srgb,var(--bg) 82%,transparent)),url('./banner-grupo.jpg') center/cover no-repeat}.grupo-topo-conteudo{position:relative;z-index:1;padding:24px;min-height:170px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;background:linear-gradient(180deg,transparent 20%,color-mix(in srgb,var(--bg) 78%,transparent))}.grupo-topo .area-busca{position:relative;z-index:2;padding:16px 0 82px}.grupo-topo .busca-caixa{background:color-mix(in srgb,var(--s1) 72%,transparent);backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}.grupo-topo h1{margin:0;color:var(--ink);font-size:clamp(1.4rem,4vw,2.5rem);text-shadow:0 2px 12px color-mix(in srgb,var(--bg) 55%,transparent)}.grupo-topo p{margin:4px 0 0;color:var(--ink);opacity:.9}.grupo-topo .btn{background:var(--s1);color:var(--ink);border-color:var(--linha)}.linktree{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.linktree a,.linktree button{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--linha);border-radius:999px;background:var(--s1);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.perfil-link{margin-top:8px;color:var(--tinta2);font-size:.78rem;word-break:break-all}.evento-acoes{display:flex;gap:6px;margin-left:auto}.evento-acoes button{border:1px solid var(--linha);border-radius:10px;background:transparent;color:var(--ink);padding:4px 8px;cursor:pointer}.cal-form{display:grid;gap:4px}.cal-form input,.cal-form textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 html[data-tema=solar]{--bg:#3A1511;--s0:#5A2118;--s1:#8C3422;--s2:#C95637;--faixa:rgba(58,21,17,.94);--glow1:rgba(255,198,96,.28);--glow2:rgba(240,125,140,.2);--acc:#FFC660;--acc2:#F07D8C;--p1:#7B2B1B;--p2:#A63E26;--p3:#D76643;--p4:#63251D;--p5:#FFAF8E;--pf:#42130F;--part:#FFF38E;--ink:#FFF3E8;--tinta2:#F6C5A8;--linha:rgba(255,235,180,.2);--azul-texto:#FFE38E}
 html[data-tema=coral]{--bg:#40121C;--s0:#5B1A29;--s1:#85283C;--s2:#B94C56;--faixa:rgba(64,18,28,.94);--glow1:rgba(242,167,115,.28);--glow2:rgba(255,175,142,.2);--acc:#FFAF8E;--acc2:#F25835;--p1:#762437;--p2:#9D3546;--p3:#D76A6C;--p4:#511B29;--p5:#FFC187;--pf:#32101B;--part:#FFE0B0;--ink:#FFF1EC;--tinta2:#F1B6B4;--linha:rgba(255,220,210,.2);--azul-texto:#FFC187}
 html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--faixa:rgba(81,67,17,.94);--glow1:rgba(255,235,49,.25);--glow2:rgba(255,198,96,.2);--acc:#FFEB31;--acc2:#FFC660;--p1:#85691A;--p2:#B48720;--p3:#D9B33B;--p4:#65521A;--p5:#FFF38E;--pf:#3B300D;--part:#FFF38E;--ink:#FFF9DC;--tinta2:#F2D994;--linha:rgba(255,246,180,.25);--azul-texto:#FFF38E}
+
+@media (min-width: 760px){.grupo-topo{min-height:330px;margin-bottom:-86px;background-position:center 42%}.grupo-topo-conteudo{min-height:220px;padding:34px 38px}.grupo-topo .area-busca{padding:16px 38px 100px}.grupo-topo .busca-caixa{max-width:760px}}
+@media (max-width: 759px){.grupo-topo{min-height:320px;margin-top:10px;margin-bottom:-74px;border-radius:28px}.grupo-topo-conteudo{min-height:205px;padding:22px 18px;align-items:flex-start;justify-content:flex-end;flex-direction:column}.grupo-topo-conteudo .btn{align-self:stretch;width:100%}.grupo-topo .area-busca{padding:14px 14px 92px}.grupo-topo .busca-caixa{width:100%}}
 </style>
 </head>
 <body>
@@ -648,6 +651,7 @@ html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--fa
 const SUPABASE_URL = "https://iiisrzydyuchstttolrc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_9x1kOV8HT7f8H8wMdr6s6Q_DurFM-aP";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SITE_URL = 'https://amizarte.github.io/site-amizarte-/';
 const GRUPO_URL = 'https://www.instagram.com/amizarte.pagina';
 
 let ARTISTAS = [];
@@ -658,6 +662,25 @@ let usuario = null;     /* quem está logado */
 let meuArtista = null;  /* o perfil de artista dessa pessoa */
 
 const MSG_WPP = 'Oi, vi seu trabalho no site Amizarte e quero saber mais!';
+function urlLink(valor) {
+  const v = String(valor || '').trim();
+  if (!v) return '';
+  return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+}
+function linkSocial(valor, base) {
+  const v = String(valor || '').trim();
+  if (!v) return '';
+  return /^https?:\/\//i.test(v) ? v : base + v.replace(/^@/, '');
+}
+function linksDoPerfil(a) {
+  const links = Array.isArray(a.links) ? a.links.slice() : [];
+  if (!links.length) {
+    if (a.instagram) links.push({ nome: 'Instagram', url: linkSocial(a.instagram, 'https://instagram.com/') });
+    if (a.loja_url) links.push({ nome: 'Loja', url: urlLink(a.loja_url) });
+    if (a.whatsapp) links.push({ nome: 'WhatsApp', url: linkWpp(a.whatsapp) });
+  }
+  return links.filter(x => x && x.nome && x.url);
+}
 function linkWpp(numero) {
   let n = String(numero || '').replace(/\D/g, '');
   if (!n) return '';
@@ -675,6 +698,8 @@ function normArtista(a) {
     cor: a.cor || '#4F5BD5',
     foto_url: a.foto_url || '',
     banner_url: a.banner_url || '',
+    instagram: a.instagram || '',
+    links: Array.isArray(a.links) ? a.links.filter(x => x && x.nome && x.url) : [],
     loja_url: a.loja_url || '',
     whatsapp: a.whatsapp || '',
     tags: a.tags || []
@@ -912,7 +937,7 @@ function desenhaTopo() {
         <div class="area-busca">${busca}</div>
       </div>`;
   } else {
-    topo.innerHTML = `<div class="grupo-topo"><div class="grupo-topo-conteudo"><div><h1>Amizarte</h1><p>Nosso grupo de artistas</p></div><a class="btn" href="${GRUPO_URL}" target="_blank" rel="noopener">Página do grupo</a></div></div><div class="area-busca global">${busca}</div>`;
+    topo.innerHTML = `<div class="grupo-topo"><div class="grupo-topo-conteudo"><div><h1>Amizarte</h1><p>Nosso grupo de artistas</p></div><a class="btn" href="${GRUPO_URL}" target="_blank" rel="noopener">Instagram do grupo</a></div><div class="area-busca global">${busca}</div></div>`;
   }
   document.getElementById('busca')?.addEventListener('input', e => { estado.q = e.target.value; desenhaConteudo(); });
 }
@@ -986,8 +1011,9 @@ function ehMeuPerfil(r) {
 function painelPerfil(r) {
   if (!r.artista) return '';
   const a = r.artista;
-  const perfilUrl = GRUPO_URL + '#/artista/' + encodeURIComponent(a.slug) + '/feed';
-  const links = `<div class="linktree"><button type="button" data-copiar-perfil="${esc(perfilUrl)}">Copiar link do perfil</button><a href="${esc(perfilUrl)}" target="_blank" rel="noopener">Abrir perfil</a>${a.instagram ? `<a href="https://instagram.com/${esc(a.instagram.replace(/^@/,''))}" target="_blank" rel="noopener">Instagram</a>` : ''}${a.loja_url ? `<a href="${esc(a.loja_url)}" target="_blank" rel="noopener">Loja</a>` : ''}${a.whatsapp ? `<a href="${esc(linkWpp(a.whatsapp))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div><div class="perfil-link">${esc(perfilUrl)}</div>`;
+  const perfilUrl = SITE_URL + '#/artista/' + encodeURIComponent(a.slug) + '/feed';
+  const linksPersonalizados = linksDoPerfil(a).map(l => `<a href="${esc(urlLink(l.url))}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join('');
+  const links = `<div class="linktree"><button type="button" data-copiar-perfil="${esc(perfilUrl)}">Copiar link da página</button><a href="${esc(perfilUrl)}" target="_blank" rel="noopener">Página no Amizarte</a>${linksPersonalizados}</div><div class="perfil-link">Link para usar na bio: ${esc(perfilUrl)}</div>`;
   const bio = `<p class="bio" id="bio-texto">${esc(a.bio)}</p>${links}`;
   if (!ehMeuPerfil(r)) return bio;
   const primeiro = esc(String(a.nome).trim().split(/\s+/)[0] || '');
@@ -1262,14 +1288,15 @@ document.addEventListener('click', async e => {
       nome: document.getElementById('ed-nome').value.trim() || 'Sem nome',
       bio: document.getElementById('ed-bio').value.trim(),
       instagram: ig,
-      loja_url: document.getElementById('ed-loja').value.trim(),
-      whatsapp: document.getElementById('ed-wpp').value.replace(/\D/g, ''),
+      links: [1,2,3,4].map(n => ({ nome: document.getElementById('ed-link-nome-'+n).value.trim(), url: urlLink(document.getElementById('ed-link-url-'+n).value) })).filter(x => x.nome && x.url),
+      loja_url: a.loja_url || '',
+      whatsapp: a.whatsapp || '',
       cor: corEsc || a.cor
     };
     msg.textContent = 'Salvando...';
     const { error } = await db.from('artistas').update(dados).eq('id', a.id);
     if (error) { msg.textContent = 'Não deu certo: ' + erroAmigavel(error); return; }
-    a.nome = dados.nome; a.bio = dados.bio; a.loja_url = dados.loja_url; a.whatsapp = dados.whatsapp; a.cor = dados.cor;
+    a.nome = dados.nome; a.bio = dados.bio; a.instagram = dados.instagram; a.links = dados.links; a.loja_url = dados.loja_url; a.whatsapp = dados.whatsapp; a.cor = dados.cor;
     a.arroba = ig ? (ig.startsWith('@') ? ig : '@' + ig) : '';
     fechaModal();
     redesenha();
@@ -1430,7 +1457,7 @@ function abreModalPerfil() {
   corEsc = a.cor;
   abreModal(`
     <h3>Editar perfil</h3>
-    <p class="aviso">O WhatsApp e o Instagram que você colocar aparecem para todos os visitantes do site.</p>
+    <p class="aviso">Os links preenchidos aparecem no seu perfil público e podem ser usados como um linktree.</p>
     <div class="ed-capa" id="ed-capa" style="${estiloCapa(a, corEsc)}">
       <button type="button" class="btn suave peq trocar" data-escolher="banner">${ICONES.camera} Trocar banner</button>
       <div class="ed-foto-wrap">
@@ -1446,10 +1473,8 @@ function abreModalPerfil() {
     <textarea id="ed-bio" rows="3">${esc(a.bio)}</textarea>
     <label for="ed-insta">Instagram (ex.: @seunome)</label>
     <input type="text" id="ed-insta" value="${esc(a.arroba)}">
-    <label for="ed-loja">Link da sua loja (opcional)</label>
-    <input type="text" id="ed-loja" value="${esc(a.loja_url)}">
-    <label for="ed-wpp">WhatsApp com DDD (só números, ex.: 11999998888)</label>
-    <input type="text" id="ed-wpp" inputmode="numeric" value="${esc(a.whatsapp)}">
+    <p class="aviso">Adicione até quatro links. Você escolhe o nome que aparecerá no seu perfil.</p>
+    ${[1,2,3,4].map(n => { const l = (a.links || [])[n-1] || {}; return `<label for="ed-link-nome-${n}">Nome do link ${n} (opcional)</label><input type="text" id="ed-link-nome-${n}" placeholder="Ex.: Meu portfólio, Loja, Curso..." value="${esc(l.nome || '')}"><label for="ed-link-url-${n}">Endereço do link ${n}</label><input type="url" id="ed-link-url-${n}" placeholder="https://..." value="${esc(l.url || '')}">`; }).join('')}
     <label>Cor do perfil</label>
     <div class="cores">${PALETA.map(c => `<span class="cor ${c === a.cor ? 'on' : ''}" data-cor="${c}" style="background:${c}"></span>`).join('')}</div>
     <div class="lg-botoes">
