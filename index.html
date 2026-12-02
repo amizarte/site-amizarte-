@@ -612,6 +612,10 @@ html[data-tema=coral]{--bg:#40121C;--s0:#5B1A29;--s1:#85283C;--s2:#B94C56;--faix
 html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--faixa:rgba(81,67,17,.94);--glow1:rgba(255,235,49,.25);--glow2:rgba(255,198,96,.2);--acc:#FFEB31;--acc2:#FFC660;--p1:#85691A;--p2:#B48720;--p3:#D9B33B;--p4:#65521A;--p5:#FFF38E;--pf:#3B300D;--part:#FFF38E;--ink:#FFF9DC;--tinta2:#F2D994;--linha:rgba(255,246,180,.25);--azul-texto:#FFF38E}
 @media (min-width:760px){.grupo-topo{min-height:300px;background-position:center 42%}.grupo-topo-conteudo{min-height:205px;padding:32px 38px 24px}.grupo-topo .area-busca{padding:16px 38px 26px}.grupo-topo .busca-caixa{max-width:760px}}
 @media (max-width:759px){.grupo-topo{min-height:300px;margin:10px 0 22px;border-radius:28px}.grupo-topo-conteudo{min-height:205px;padding:22px 18px 18px;align-items:flex-start;justify-content:flex-end;flex-direction:column}.grupo-topo-conteudo .btn{align-self:stretch;width:100%}.grupo-topo .area-busca{padding:14px 14px 20px}.grupo-topo .busca-caixa{width:100%}}
+
+/* Página do grupo usa a mesma composição visual dos perfis. */
+.grupo-banner{margin-top:14px}.grupo-banner-fundo{background-color:var(--s1)!important;box-shadow:0 10px 26px rgba(0,0,0,.12)}.grupo-perfil-topo{padding-bottom:6px}.grupo-perfil-topo .perfil-nome{padding-right:0}.grupo-abas{margin-top:16px}.grupo-abas a{flex:0 0 auto;background:var(--s1);color:var(--ink)}
+@media (max-width:759px){.grupo-banner{margin-top:10px;height:150px}.grupo-perfil-topo .perfil-nome{padding:18px 14px 0 0}.grupo-abas{margin-top:14px}.grupo-perfil-topo .area-busca{padding-top:14px}}
 </style>
 </head>
 <body>
@@ -943,7 +947,7 @@ function desenhaTopo() {
         <div class="area-busca">${busca}</div>
       </div>`;
   } else {
-    topo.innerHTML = `<div class="grupo-topo"><div class="grupo-topo-conteudo"><div><h1>Amizarte</h1><p>Nosso grupo de artistas</p></div><a class="btn" href="${GRUPO_URL}" target="_blank" rel="noopener">Instagram do grupo</a></div><div class="area-busca global">${busca}</div></div>`;
+    topo.innerHTML = `<div class="banner grupo-banner"><div class="banner-fundo grupo-banner-fundo" style="background-image:url('./banner-grupo.jpg');background-position:center;background-size:cover;background-repeat:no-repeat;"></div></div><div class="perfil-topo grupo-perfil-topo"><div class="perfil-nome"><h1>Amizarte</h1><div class="arroba">Nosso grupo de artistas</div></div><div class="abas-perfil grupo-abas"><a href="${GRUPO_URL}" target="_blank" rel="noopener">Instagram do grupo</a></div><div class="area-busca">${busca}</div></div>`;
   }
   document.getElementById('busca')?.addEventListener('input', e => { estado.q = e.target.value; desenhaConteudo(); });
 }
