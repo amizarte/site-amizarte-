@@ -1023,7 +1023,7 @@ function desenhaConteudo() {
     const lista = filtrar(base);
     tags = desenhaTags(base);
 
-    if (!lista.length) {
+    if (!lista.length && r.aba !== 'diversao' && r.aba !== 'recreacao') {
       corpo = '<div class="vazio">Ainda não tem nada publicado por aqui.</div>';
     } else if (r.aba === 'lojinha') {
       const destaque = lista.find(i => i.desconto) || lista[0];
