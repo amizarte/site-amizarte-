@@ -597,6 +597,12 @@ html body.eh-perfil.tem-banner::after{background:var(--brilho),var(--banner) cen
 .imagem-viewer .viewer-caixa{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;}
 .imagem-viewer .viewer-titulo{color:#fff;font-weight:700;text-align:center;}
 .imagem-viewer .viewer-fechar{position:absolute;top:-16px;right:-16px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:var(--azul-esc);color:#fff;font-size:1.4rem;cursor:pointer;z-index:2;}
+
+/* Atualização Amizarte: grupo, links públicos, banner e eventos */
+.grupo-topo{position:relative;margin:14px 0 4px;border:1px solid var(--linha);border-radius:var(--raio-g);overflow:hidden;min-height:170px;background:linear-gradient(110deg,rgba(8,10,28,.18),rgba(8,10,28,.72)),url('./banner-grupo.png') center/cover no-repeat}.grupo-topo-conteudo{position:relative;z-index:1;padding:24px;min-height:170px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;background:linear-gradient(180deg,transparent 20%,rgba(8,10,28,.7))}.grupo-topo h1{margin:0;color:#fff;font-size:clamp(1.4rem,4vw,2.5rem);text-shadow:0 2px 12px #0008}.grupo-topo p{margin:4px 0 0;color:#fff;opacity:.9}.grupo-topo .btn{background:#fff;color:#20120f;border-color:#fff}.linktree{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.linktree a,.linktree button{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--linha);border-radius:999px;background:var(--s1);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}.perfil-link{margin-top:8px;color:var(--tinta2);font-size:.78rem;word-break:break-all}.evento-acoes{display:flex;gap:6px;margin-left:auto}.evento-acoes button{border:1px solid var(--linha);border-radius:10px;background:transparent;color:var(--ink);padding:4px 8px;cursor:pointer}.cal-form{display:grid;gap:4px}.cal-form input,.cal-form textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+html[data-tema=solar]{--bg:#3A1511;--s0:#5A2118;--s1:#8C3422;--s2:#C95637;--faixa:rgba(58,21,17,.94);--glow1:rgba(255,198,96,.28);--glow2:rgba(240,125,140,.2);--acc:#FFC660;--acc2:#F07D8C;--p1:#7B2B1B;--p2:#A63E26;--p3:#D76643;--p4:#63251D;--p5:#FFAF8E;--pf:#42130F;--part:#FFF38E;--ink:#FFF3E8;--tinta2:#F6C5A8;--linha:rgba(255,235,180,.2);--azul-texto:#FFE38E}
+html[data-tema=coral]{--bg:#40121C;--s0:#5B1A29;--s1:#85283C;--s2:#B94C56;--faixa:rgba(64,18,28,.94);--glow1:rgba(242,167,115,.28);--glow2:rgba(255,175,142,.2);--acc:#FFAF8E;--acc2:#F25835;--p1:#762437;--p2:#9D3546;--p3:#D76A6C;--p4:#511B29;--p5:#FFC187;--pf:#32101B;--part:#FFE0B0;--ink:#FFF1EC;--tinta2:#F1B6B4;--linha:rgba(255,220,210,.2);--azul-texto:#FFC187}
+html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--faixa:rgba(81,67,17,.94);--glow1:rgba(255,235,49,.25);--glow2:rgba(255,198,96,.2);--acc:#FFEB31;--acc2:#FFC660;--p1:#85691A;--p2:#B48720;--p3:#D9B33B;--p4:#65521A;--p5:#FFF38E;--pf:#3B300D;--part:#FFF38E;--ink:#FFF9DC;--tinta2:#F2D994;--linha:rgba(255,246,180,.25);--azul-texto:#FFF38E}
 </style>
 </head>
 <body>
@@ -642,10 +648,12 @@ html body.eh-perfil.tem-banner::after{background:var(--brilho),var(--banner) cen
 const SUPABASE_URL = "https://iiisrzydyuchstttolrc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_9x1kOV8HT7f8H8wMdr6s6Q_DurFM-aP";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const GRUPO_URL = 'https://amizarte.github.io/site-amizarte-/';
 
 let ARTISTAS = [];
 let ITENS = [];
-let EVENTOS = []; /* calendário: virá do Supabase numa próxima etapa */
+let EVENTOS = [];
+let eventoEditando = null;
 let usuario = null;     /* quem está logado */
 let meuArtista = null;  /* o perfil de artista dessa pessoa */
 
@@ -671,6 +679,11 @@ function normArtista(a) {
     whatsapp: a.whatsapp || '',
     tags: a.tags || []
   };
+}
+function normEvento(e) {
+  const dono = ARTISTAS.find(a => String(a.id) === String(e.artista_id));
+  if (!dono || !e.data) return null;
+  return { id:e.id, artista:dono.slug, artista_id:dono.id, titulo:e.titulo||'Evento', data:e.data, tipo:e.tipo||'Projeto', descricao:e.descricao||'', link:e.link||'' };
 }
 function normItem(it) {
   const dono = ARTISTAS.find(a => a.id === it.artista_id);
@@ -705,6 +718,8 @@ async function carregarDados() {
     .select('*')
     .order('criado_em', { ascending: false });
   ITENS = erroItens ? [] : (its || []).map(normItem).filter(Boolean);
+  const { data: evs, error: erroEventos } = await db.from('eventos').select('*').order('data', { ascending: true });
+  EVENTOS = erroEventos ? [] : (evs || []).map(normEvento).filter(Boolean);
 }
 
 async function descobreUsuario() {
@@ -818,10 +833,8 @@ function desenhaBotaoCal() {
 function linhaEvento(e) {
   const d = doIso(e.data);
   const dono = achaArtista(e.artista);
-  return `<a class="evento" href="#/artista/${esc(dono.slug)}/feed">
-    <div class="dt"><b>${d.getDate()}</b><small>${esc(mesCurto(d))}</small></div>
-    <div><strong>${esc(e.titulo)}</strong><span>${esc(dono.arroba)} · ${esc(e.tipo)}</span></div>
-  </a>`;
+  const apagar = meuArtista && String(meuArtista.id) === String(dono.id) ? `<span class="evento-acoes"><button type="button" data-editar-evento="${esc(e.id)}" aria-label="Editar evento">Editar</button><button type="button" data-apagar-evento="${esc(e.id)}" aria-label="Excluir evento">×</button></span>` : '';
+  return `<div class="evento"><a href="#/artista/${esc(dono.slug)}/feed"><div class="dt"><b>${d.getDate()}</b><small>${esc(mesCurto(d))}</small></div><div><strong>${esc(e.titulo)}</strong><span>${esc(dono.arroba)} · ${esc(e.tipo)}</span></div></a>${apagar}</div>`;
 }
 
 function desenhaCalendario() {
@@ -899,7 +912,7 @@ function desenhaTopo() {
         <div class="area-busca">${busca}</div>
       </div>`;
   } else {
-    topo.innerHTML = `<div class="area-busca global">${busca}</div>`;
+    topo.innerHTML = `<div class="grupo-topo"><div class="grupo-topo-conteudo"><div><h1>Amizarte</h1><p>Nosso grupo de artistas</p></div><a class="btn" href="${GRUPO_URL}" target="_blank" rel="noopener">Página do grupo</a></div></div><div class="area-busca global">${busca}</div>`;
   }
   document.getElementById('busca')?.addEventListener('input', e => { estado.q = e.target.value; desenhaConteudo(); });
 }
@@ -973,13 +986,16 @@ function ehMeuPerfil(r) {
 function painelPerfil(r) {
   if (!r.artista) return '';
   const a = r.artista;
-  const bio = `<p class="bio" id="bio-texto">${esc(a.bio)}</p>`;
+  const perfilUrl = GRUPO_URL + '#/artista/' + encodeURIComponent(a.slug) + '/feed';
+  const links = `<div class="linktree"><button type="button" data-copiar-perfil="${esc(perfilUrl)}">Copiar link do perfil</button><a href="${esc(perfilUrl)}" target="_blank" rel="noopener">Abrir perfil</a>${a.instagram ? `<a href="https://instagram.com/${esc(a.instagram.replace(/^@/,''))}" target="_blank" rel="noopener">Instagram</a>` : ''}${a.loja_url ? `<a href="${esc(a.loja_url)}" target="_blank" rel="noopener">Loja</a>` : ''}${a.whatsapp ? `<a href="${esc(linkWpp(a.whatsapp))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div><div class="perfil-link">${esc(perfilUrl)}</div>`;
+  const bio = `<p class="bio" id="bio-texto">${esc(a.bio)}</p>${links}`;
   if (!ehMeuPerfil(r)) return bio;
   const primeiro = esc(String(a.nome).trim().split(/\s+/)[0] || '');
   return `${bio}
     <div class="acoes">
       <button class="btn suave" type="button" id="btn-abrir-perfil">Editar perfil</button>
       <button class="btn suave" type="button" id="btn-sair">Sair da conta</button>
+      <button class="btn suave" type="button" id="btn-abrir-evento">Adicionar data</button>
     </div>
     <div class="compor">
       <div class="compor-topo">${miniAvatar(a)}<button type="button" class="compor-input" data-abrir-pub="arte">Compartilhe um projeto, ${primeiro}...</button></div>
@@ -1130,6 +1146,9 @@ document.addEventListener('click', e => {
     if (e.target.closest('[data-cal-fechar]')) return;
   }
 
+  const copiarPerfil = e.target.closest('[data-copiar-perfil]');
+  if (copiarPerfil) { e.preventDefault(); const url = copiarPerfil.dataset.copiarPerfil; navigator.clipboard?.writeText(url).then(() => alert('Link do perfil copiado!')).catch(() => window.prompt('Copie o link do perfil:', url)); return; }
+
   /* tags, edição, cores */
   const tag = e.target.closest('[data-tag]');
   if (tag) { estado.tag = estado.tag === tag.dataset.tag ? '' : tag.dataset.tag; desenhaConteudo(); return; }
@@ -1183,6 +1202,23 @@ document.addEventListener('click', async e => {
   const abrePub = e.target.closest('[data-abrir-pub]');
   if (abrePub) { abreModalPub(abrePub.dataset.abrirPub); return; }
   if (e.target.closest('#btn-abrir-lote')) { abreModalLote(); return; }
+  if (e.target.closest('#btn-abrir-evento')) { abreModalEvento(); return; }
+  const editarEvento = e.target.closest('[data-editar-evento]');
+  if (editarEvento) { e.stopPropagation(); const ev = EVENTOS.find(x => String(x.id) === String(editarEvento.dataset.editarEvento)); if (ev) abreModalEvento(ev); return; }
+
+  if (e.target.closest('#btn-salvar-evento')) {
+    const msg = document.getElementById('msg-evento');
+    const titulo = document.getElementById('ev-titulo').value.trim(), data = document.getElementById('ev-data').value;
+    if (!titulo || !data) { msg.textContent = 'Preencha o título e a data.'; return; }
+    const btn = e.target.closest('#btn-salvar-evento'); btn.disabled = true; msg.textContent = 'Salvando...';
+    const valores = { artista_id: meuArtista.id, titulo, data, tipo: document.getElementById('ev-tipo').value.trim() || 'Projeto', descricao: document.getElementById('ev-desc').value.trim(), link: document.getElementById('ev-link').value.trim() || null };
+    const resposta = eventoEditando ? await db.from('eventos').update(valores).eq('id', eventoEditando.id).select().single() : await db.from('eventos').insert(valores).select().single();
+    if (resposta.error) { msg.textContent = 'Não deu certo: ' + erroAmigavel(resposta.error); btn.disabled = false; return; }
+    const ev = normEvento(resposta.data); if (ev) { const pos = EVENTOS.findIndex(x => String(x.id) === String(ev.id)); if (pos >= 0) EVENTOS[pos] = ev; else EVENTOS.push(ev); }
+    eventoEditando = null; fechaModal(); redesenha(); desenhaCalendario(); desenhaBotaoCal(); return;
+  }
+  const apagarEvento = e.target.closest('[data-apagar-evento]');
+  if (apagarEvento) { e.stopPropagation(); if (!confirm('Excluir esta data?')) return; const { error } = await db.from('eventos').delete().eq('id', apagarEvento.dataset.apagarEvento); if (error) { alert('Não deu certo: ' + erroAmigavel(error)); return; } EVENTOS = EVENTOS.filter(x => String(x.id) !== String(apagarEvento.dataset.apagarEvento)); desenhaCalendario(); desenhaBotaoCal(); return; }
 
   /* dentro das janelas */
   if (e.target.closest('[data-fechar-modal]') || e.target === modalApp) { fechaModal(); return; }
@@ -1423,6 +1459,13 @@ function abreModalPerfil() {
     <div class="ed-msg" id="msg-perfil"></div>`);
 }
 
+function abreModalEvento(evento = null) {
+  if (!meuArtista) return;
+  eventoEditando = evento;
+  const titulo = evento ? 'Editar data do calendário' : 'Adicionar data ao calendário';
+  abreModal(`<h3>${titulo}</h3><p class="aviso">Essa data ficará pública no calendário do grupo e no seu perfil.</p><div class="cal-form"><label for="ev-titulo">Título</label><input id="ev-titulo" maxlength="120" placeholder="Ex.: Oficina de desenho" value="${esc(evento?.titulo || '')}"><label for="ev-data">Data</label><input id="ev-data" type="date" value="${esc(evento?.data || '')}"><label for="ev-tipo">Tipo</label><input id="ev-tipo" value="${esc(evento?.tipo || 'Projeto')}" maxlength="40"><label for="ev-desc">Descrição (opcional)</label><textarea id="ev-desc" rows="3">${esc(evento?.descricao || '')}</textarea><label for="ev-link">Link (opcional)</label><input id="ev-link" type="url" placeholder="https://..." value="${esc(evento?.link || '')}"></div><div class="lg-botoes"><button class="btn" type="button" id="btn-salvar-evento">Salvar data</button><button class="btn suave" type="button" data-fechar-modal>Cancelar</button></div><div class="ed-msg" id="msg-evento"></div>`);
+}
+
 function abreModalPub(tipo) {
   const a = meuArtista;
   if (!a) return;
@@ -1576,7 +1619,10 @@ iniciarApp();
     hachuras:   { g: 'papel', n: 'Hachuras',        d: 'Traço de grafite em diagonal', k: 'estrelas', c: ['#EDEBE5', '#2A2A2A', '#DAD8D1'] },
     kraft:      { g: 'papel', n: 'Papel kraft',     d: 'Papel pardo com etiquetas e carimbo', k: 'estrelas', c: ['#C4A06E', '#8B2F22', '#F3E6CB'] },
     blueprint:  { g: 'papel', n: 'Planta azul',     d: 'Papel técnico com malha e traço amarelo', k: 'estrelas', c: ['#123A6E', '#FFD84D', '#1D5AA0'] },
-    jornal:     { g: 'papel', n: 'Jornal',          d: 'Papel jornal, pontos de impressão e serifa', k: 'estrelas', c: ['#E8E3D3', '#B3231C', '#EFEADA'] }
+    jornal:     { g: 'papel', n: 'Jornal',          d: 'Papel jornal, pontos de impressão e serifa', k: 'estrelas', c: ['#E8E3D3', '#B3231C', '#EFEADA'] },
+    solar:      { g: 'grupo', n: 'Sol do grupo', d: 'Laranja, coral e amarelo do banner', k: 'estrelas', c: ['#8C3422', '#FFC660', '#FFAF8E'] },
+    coral:      { g: 'grupo', n: 'Coral vibrante', d: 'Rosa-coral com luz quente', k: 'petalas', c: ['#85283C', '#FFAF8E', '#F25835'] },
+    amarelo:    { g: 'grupo', n: 'Amarelo solar', d: 'Ouro e amarelo luminoso', k: 'estrelas', c: ['#A27B1C', '#FFEB31', '#FFC660'] }
   };
   const AUTO = () => { const h = new Date().getHours(); return h >= 6 && h < 12 ? 'floresta' : h >= 12 && h < 18 ? 'crepusculo' : h >= 18 && h < 23 ? 'lareira' : 'noite'; };
   const le = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -1622,7 +1668,7 @@ iniciarApp();
     const grupo = (g, tit) => `<h4>${tit}</h4>` + Object.entries(TEMAS).filter(([, t]) => t.g === g).map(([k, t]) => `<button class="tm ${!auto && atual === k ? 'on' : ''}" data-t="${k}">${sw(t.c)}<b>${t.n}</b><small>${t.d}</small></button>`).join('');
     painel.innerHTML = `<h3>Tema</h3>
       <button class="tm ${auto ? 'on' : ''}" data-t="auto"><span class="sw">${['noite', 'lareira', 'floresta', 'crepusculo'].map(k => `<i style="background:${TEMAS[k].c[1]}"></i>`).join('')}</span><b>Automático</b><small>Muda conforme a hora do dia</small></button>
-      ${grupo('esc', 'Aconchegantes e escuros')}${grupo('claro', 'Claros e pastéis')}${grupo('mono', 'Branco e preto')}${grupo('papel', 'Papel e caderno')}
+      ${grupo('grupo', 'Temas do grupo')}${grupo('esc', 'Aconchegantes e escuros')}${grupo('claro', 'Claros e pastéis')}${grupo('mono', 'Branco e preto')}${grupo('papel', 'Papel e caderno')}
       <label class="anim"><input type="checkbox" id="tema-anim" ${anim ? 'checked' : ''}> Animações no fundo</label>`;
   }
   function aplica() {
