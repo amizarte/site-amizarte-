@@ -616,6 +616,8 @@ html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--fa
 /* Página do grupo usa a mesma composição visual dos perfis. */
 .grupo-banner{margin-top:14px}.grupo-banner-fundo{background-color:var(--s1)!important;box-shadow:0 10px 26px rgba(0,0,0,.12)}.grupo-perfil-topo{padding-bottom:6px}.grupo-perfil-topo .perfil-nome{padding-right:0}.grupo-abas{margin-top:16px}.grupo-abas a{flex:0 0 auto;background:var(--s1);color:var(--ink)}
 @media (max-width:759px){.grupo-banner{margin-top:10px;height:150px}.grupo-perfil-topo .perfil-nome{padding:18px 14px 0 0}.grupo-abas{margin-top:14px}.grupo-perfil-topo .area-busca{padding-top:14px}}
+
+.admin-painel{display:grid;gap:18px;max-width:900px;margin:22px auto}.admin-card{padding:22px;border:1px solid var(--linha);border-radius:var(--raio-g);background:var(--brilho),var(--s1);box-shadow:var(--sombra)}.admin-card h2{margin:0 0 8px}.admin-form{display:grid;gap:7px}.admin-form input,.admin-form textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--linha);border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}.admin-lista{display:grid;gap:8px}.admin-membro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}.admin-membro small{display:block;color:var(--tinta2);font-size:.74rem;word-break:break-all}.admin-membro .btn{flex:none}.admin-form .btn{margin-top:8px;justify-self:start}
 </style>
 </head>
 <body>
@@ -663,11 +665,13 @@ const SUPABASE_KEY = "sb_publishable_9x1kOV8HT7f8H8wMdr6s6Q_DurFM-aP";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const SITE_URL = 'https://amizarte.github.io/site-amizarte-/';
 const GRUPO_URL = 'https://www.instagram.com/amizarte.pagina';
+const ADMIN_FUNCTION_URL = SUPABASE_URL + '/functions/v1/admin-membros';
 
 let ARTISTAS = [];
 let ITENS = [];
 let EVENTOS = [];
 let eventoEditando = null;
+let souAdmin = false;
 let usuario = null;     /* quem está logado */
 let meuArtista = null;  /* o perfil de artista dessa pessoa */
 
@@ -701,6 +705,7 @@ function normArtista(a) {
   const ig = String(a.instagram || '').trim();
   return {
     id: a.id,
+    user_id: a.user_id || '',
     slug: a.slug || ('artista-' + a.id),
     nome: a.nome || 'Sem nome',
     arroba: ig ? (ig.startsWith('@') ? ig : '@' + ig) : '',
@@ -764,6 +769,8 @@ async function descobreUsuario() {
   if (usuario) {
     const { data: eu } = await db.from('artistas').select('id').eq('user_id', usuario.id).maybeSingle();
     if (eu) meuArtista = ARTISTAS.find(a => a.id === eu.id) || null;
+    const { data: adminRegistro } = await db.from('admin_usuarios').select('user_id').eq('user_id', usuario.id).maybeSingle();
+    souAdmin = !!adminRegistro;
   }
 }
 
@@ -789,7 +796,8 @@ const ICONES = {
   lojinha: SVG('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'),
   diversao: SVG('<path d="M6 12h4M8 10v4"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><path d="M17.3 5H6.7a4 4 0 0 0-3.9 3.1L1.5 14.4A3 3 0 0 0 4.4 18c.8 0 1.5-.4 2-.9L8 15.5h8l1.6 1.6c.5.5 1.2.9 2 .9a3 3 0 0 0 2.9-3.6l-1.3-6.3A4 4 0 0 0 17.3 5z"/>'),
   artistas: SVG('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>'),
-  perfil: SVG('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')
+  perfil: SVG('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+  admin: SVG('<path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3z"/><path d="m9 12 2 2 4-4"/>')
 };
 
 ICONES.foto = SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>');
@@ -803,6 +811,7 @@ const cal = { aberto: false, ano: hoje.getFullYear(), mes: hoje.getMonth(), sel:
 /* ---------- rota ---------- */
 function rota() {
   const p = (location.hash || '#/feed').replace(/^#\//, '').split('/');
+  if (p[0] === 'admin') return { tipo: 'admin', artista: null, naoAchou: false, aba: 'admin', base: '#/admin' };
   if (p[0] === 'cores') return { tipo: 'cores', artista: null, naoAchou: false, aba: 'cores', base: '#/cores' };
   if (p[0] === 'artista') {
     const artista = achaArtista(p[1]);
@@ -840,6 +849,7 @@ function desenhaMenu() {
     { k: 'lojinha',  nome: 'Lojinha',   href: '#/lojinha',  on: r.tipo === 'global' && r.aba === 'lojinha' },
     { k: 'diversao', nome: 'Diversão',  href: '#/diversao', on: r.tipo === 'global' && r.aba === 'diversao' },
     { k: 'artistas', nome: 'Artistas',  href: '#/artistas', on: r.tipo === 'artistas' || (r.tipo === 'artista' && r.artista && r.artista.slug !== slugEu) },
+    ...(souAdmin ? [{ k: 'admin', nome: 'Membros', href: '#/admin', on: r.tipo === 'admin' }] : []),
     meuArtista
       ? { k: 'perfil', nome: 'Meu perfil', href: '#/artista/' + slugEu + '/feed', on: r.tipo === 'artista' && r.artista && r.artista.slug === slugEu }
       : (usuario ? { k: 'perfil', nome: 'Sair', href: '#', id: 'btn-sair' } : { k: 'perfil', nome: 'Entrar', href: '#', id: 'btn-entrar' })
@@ -930,6 +940,9 @@ function desenhaTopo() {
   desenhaMenu();
   const topo = document.getElementById('topo');
   const placeholder = r.tipo === 'artistas' ? 'Pesquisar artistas...' : 'Pesquisar nesta área...';
+  if (r.tipo === 'admin') { topo.innerHTML = '<div class="area-busca global"><h1>Gerenciar membros</h1><p>Área administrativa do Amizarte</p></div>'; return; }
+  if (r.tipo === 'admin') { document.body.classList.remove('eh-perfil'); el.innerHTML = painelAdmin(); return; }
+
   if (r.tipo === 'cores') { topo.innerHTML = ''; return; }
   const busca = `<div class="busca-caixa">${ICONES.busca}<input class="busca" id="busca" type="search" placeholder="${placeholder}" value="${esc(estado.q)}" aria-label="Pesquisar"></div>`;
 
@@ -1044,6 +1057,19 @@ function painelPerfil(r) {
     </div>`;
 }
 
+async function chamadaAdmin(body) {
+  const { data: sessao } = await db.auth.getSession();
+  if (!sessao.session) throw new Error('Faça login como administrador.');
+  const resp = await fetch(ADMIN_FUNCTION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessao.session.access_token }, body: JSON.stringify(body) });
+  const json = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(json.error || 'Não foi possível concluir a operação.');
+  return json;
+}
+function painelAdmin() {
+  if (!souAdmin) return '<div class="vazio">Você não tem permissão para acessar esta área.</div>';
+  const lista = ARTISTAS.map(a => `<div class="admin-membro"><div><strong>${esc(a.nome)}</strong><small>${esc(a.slug)} · ${esc(a.user_id || '')}</small></div><button class="btn suave" type="button" data-admin-excluir="${esc(a.user_id || '')}">Excluir</button></div>`).join('');
+  return `<section class="admin-painel"><div class="admin-card"><h2>Adicionar membro</h2><p class="aviso">A conta será confirmada automaticamente. Entregue a senha provisória ao artista e peça para trocá-la depois.</p><div class="admin-form"><label>Nome</label><input id="adm-nome" placeholder="Nome público"><label>Slug do perfil</label><input id="adm-slug" placeholder="ex.: maria-silva"><label>E-mail</label><input id="adm-email" type="email" placeholder="artista@email.com"><label>Senha provisória</label><input id="adm-senha" type="password" minlength="8" placeholder="mínimo de 8 caracteres"><label>Biografia (opcional)</label><textarea id="adm-bio" rows="3"></textarea><button class="btn" id="btn-admin-criar" type="button">Criar membro</button><div class="ed-msg" id="adm-msg"></div></div></div><div class="admin-card"><h2>Membros cadastrados</h2><div class="admin-lista">${lista || '<p>Nenhum membro encontrado.</p>'}</div></div></section>`;
+}
 /* ---------- conteúdo (muda a cada letra digitada) ---------- */
 function desenhaConteudo() {
   const r = rota();
@@ -1232,6 +1258,18 @@ document.addEventListener('click', async e => {
   if (e.target.closest('#btn-entrar')) { e.preventDefault(); abreLogin(); return; }
   if (e.target.closest('#lg-cancelar') || e.target === modalLogin) { fechaLogin(); return; }
   if (e.target.closest('#btn-sair')) { e.preventDefault(); await db.auth.signOut(); return; }
+
+  if (e.target.closest('#btn-admin-criar')) {
+    const msg = document.getElementById('adm-msg'); const btn = e.target.closest('#btn-admin-criar');
+    if (!souAdmin) return;
+    const nome = document.getElementById('adm-nome').value.trim(), slug = document.getElementById('adm-slug').value.trim().toLowerCase(), email = document.getElementById('adm-email').value.trim(), senha = document.getElementById('adm-senha').value, bio = document.getElementById('adm-bio').value.trim();
+    if (!nome || !slug || !email || senha.length < 8) { msg.textContent = 'Preencha nome, slug, e-mail e senha com pelo menos 8 caracteres.'; return; }
+    btn.disabled = true; msg.textContent = 'Criando conta e perfil...';
+    try { await chamadaAdmin({ action: 'create', nome, slug, email, password: senha, bio }); msg.textContent = 'Membro criado!'; document.getElementById('adm-nome').value = ''; document.getElementById('adm-slug').value = ''; document.getElementById('adm-email').value = ''; document.getElementById('adm-senha').value = ''; document.getElementById('adm-bio').value = ''; await carregarDados(); redesenha(); } catch (err) { msg.textContent = err.message; btn.disabled = false; }
+    return;
+  }
+  const excluirAdmin = e.target.closest('[data-admin-excluir]');
+  if (excluirAdmin) { e.preventDefault(); if (!souAdmin || !excluirAdmin.dataset.adminExcluir || !confirm('Excluir este membro, o acesso dele, publicações e eventos? Essa ação não pode ser desfeita.')) return; excluirAdmin.disabled = true; try { await chamadaAdmin({ action: 'delete', deleteUserId: excluirAdmin.dataset.adminExcluir }); await carregarDados(); redesenha(); } catch (err) { alert(err.message); excluirAdmin.disabled = false; } return; }
 
   /* abrir janelas */
   if (e.target.closest('#btn-abrir-perfil')) { abreModalPerfil(); return; }
