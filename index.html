@@ -849,7 +849,7 @@ function desenhaMenu() {
     { k: 'lojinha',  nome: 'Lojinha',   href: '#/lojinha',  on: r.tipo === 'global' && r.aba === 'lojinha' },
     { k: 'diversao', nome: 'Diversão',  href: '#/diversao', on: r.tipo === 'global' && r.aba === 'diversao' },
     { k: 'artistas', nome: 'Artistas',  href: '#/artistas', on: r.tipo === 'artistas' || (r.tipo === 'artista' && r.artista && r.artista.slug !== slugEu) },
-    ...(souAdmin ? [{ k: 'admin', nome: 'Membros', href: '#/admin', on: r.tipo === 'admin' }] : []),
+    ...(usuario ? [{ k: 'admin', nome: 'Membros', href: '#/admin', on: r.tipo === 'admin' }] : []),
     meuArtista
       ? { k: 'perfil', nome: 'Meu perfil', href: '#/artista/' + slugEu + '/feed', on: r.tipo === 'artista' && r.artista && r.artista.slug === slugEu }
       : (usuario ? { k: 'perfil', nome: 'Sair', href: '#', id: 'btn-sair' } : { k: 'perfil', nome: 'Entrar', href: '#', id: 'btn-entrar' })
@@ -1065,7 +1065,7 @@ async function chamadaAdmin(body) {
   return json;
 }
 function painelAdmin() {
-  if (!souAdmin) return '<div class="vazio">Você não tem permissão para acessar esta área.</div>';
+  if (!usuario) return '<div class="vazio">Entre na sua conta para acessar esta área.</div>';
   const lista = ARTISTAS.map(a => `<div class="admin-membro"><div><strong>${esc(a.nome)}</strong><small>${esc(a.slug)} · ${esc(a.user_id || '')}</small></div><button class="btn suave" type="button" data-admin-excluir="${esc(a.user_id || '')}">Excluir</button></div>`).join('');
   return `<section class="admin-painel"><div class="admin-card"><h2>Adicionar membro</h2><p class="aviso">A conta será confirmada automaticamente. Entregue a senha provisória ao artista e peça para trocá-la depois.</p><div class="admin-form"><label>Nome</label><input id="adm-nome" placeholder="Nome público"><label>Slug do perfil</label><input id="adm-slug" placeholder="ex.: maria-silva"><label>E-mail</label><input id="adm-email" type="email" placeholder="artista@email.com"><label>Senha provisória</label><input id="adm-senha" type="password" minlength="8" placeholder="mínimo de 8 caracteres"><label>Biografia (opcional)</label><textarea id="adm-bio" rows="3"></textarea><button class="btn" id="btn-admin-criar" type="button">Criar membro</button><div class="ed-msg" id="adm-msg"></div></div></div><div class="admin-card"><h2>Membros cadastrados</h2><div class="admin-lista">${lista || '<p>Nenhum membro encontrado.</p>'}</div></div></section>`;
 }
