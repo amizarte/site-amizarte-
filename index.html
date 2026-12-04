@@ -619,6 +619,7 @@ html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--fa
 @media (max-width:759px){.grupo-banner{margin-top:10px;height:150px}.grupo-perfil-topo .perfil-nome{padding:18px 14px 0 0}.grupo-abas{margin-top:14px}.grupo-perfil-topo .area-busca{padding-top:14px}}
 
 .admin-painel{display:grid;gap:18px;max-width:900px;margin:22px auto}.admin-card{padding:22px;border:1px solid var(--linha);border-radius:var(--raio-g);background:var(--brilho),var(--s1);box-shadow:var(--sombra)}.admin-card h2{margin:0 0 8px}.admin-form{display:grid;gap:7px}.admin-form input,.admin-form textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--linha);border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}.admin-lista{display:grid;gap:8px}.admin-membro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}.admin-membro small{display:block;color:var(--tinta2);font-size:.74rem;word-break:break-all}.admin-membro .btn{flex:none}.admin-form .btn{margin-top:8px;justify-self:start}
+.btn-link{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}.btn-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -634,20 +635,45 @@ html[data-tema=amarelo]{--bg:#514311;--s0:#756119;--s1:#A27B1C;--s2:#D09A2A;--fa
 <div class="imagem-viewer" id="imagem-viewer" hidden role="dialog" aria-modal="true" aria-label="Visualizador de imagem"><div class="viewer-caixa"><button class="viewer-fechar" type="button" data-fechar-imagem aria-label="Fechar imagem">×</button><img id="imagem-ampliada" alt=""><div class="viewer-titulo" id="imagem-titulo"></div></div></div>
 <footer class="rodape-site">Amizarte · o site do nosso grupo de artistas.</footer>
 <div class="lg-modal" id="modal-login" hidden>
-  <div class="lg-caixa" role="dialog" aria-label="Entrar">
-    <h3>Entrar</h3>
-    <p>Acesso para as artistas do grupo.</p>
-    <form id="form-login">
-      <label for="lg-email">E-mail</label>
-      <input id="lg-email" type="email" autocomplete="email" required>
-      <label for="lg-senha">Senha</label>
-      <input id="lg-senha" type="password" autocomplete="current-password" required>
-      <div class="lg-botoes">
-        <button class="btn" type="submit">Entrar</button>
-        <button class="btn suave" type="button" id="lg-cancelar">Cancelar</button>
-      </div>
-    </form>
-    <div class="lg-msg" id="lg-msg"></div>
+  <div class="lg-caixa" role="dialog" aria-label="Entrar ou criar perfil">
+    <section id="auth-entrar">
+      <h3>Entrar</h3>
+      <p>Acesse sua conta e gerencie o seu perfil.</p>
+      <form id="form-login">
+        <label for="lg-email">E-mail</label>
+        <input id="lg-email" type="email" autocomplete="email" required>
+        <label for="lg-senha">Senha</label>
+        <input id="lg-senha" type="password" autocomplete="current-password" required>
+        <div class="lg-botoes">
+          <button class="btn" type="submit">Entrar</button>
+          <button class="btn suave" type="button" id="lg-cancelar">Cancelar</button>
+        </div>
+      </form>
+      <p class="aviso">Ainda não tem perfil? <button class="btn-link" type="button" id="btn-ir-cadastro">Criar meu perfil</button></p>
+    </section>
+    <section id="auth-cadastro" hidden>
+      <h3>Criar perfil</h3>
+      <p>Crie sua conta e sua página pública no Amizarte.</p>
+      <form id="form-cadastro">
+        <label for="cd-nome">Nome público</label>
+        <input id="cd-nome" type="text" maxlength="100" autocomplete="name" required>
+        <label for="cd-slug">Endereço do perfil</label>
+        <input id="cd-slug" type="text" maxlength="48" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ex.: maria-silva" required>
+        <small>Use letras sem acento, números e hífens.</small>
+        <label for="cd-bio">Biografia (opcional)</label>
+        <textarea id="cd-bio" rows="3" maxlength="500"></textarea>
+        <label for="cd-email">E-mail</label>
+        <input id="cd-email" type="email" autocomplete="email" required>
+        <label for="cd-senha">Senha (mínimo de 8 caracteres)</label>
+        <input id="cd-senha" type="password" minlength="8" autocomplete="new-password" required>
+        <div class="lg-botoes">
+          <button class="btn" type="submit">Criar perfil</button>
+          <button class="btn suave" type="button" id="lg-cancelar-cadastro">Cancelar</button>
+        </div>
+      </form>
+      <p class="aviso">Já tem conta? <button class="btn-link" type="button" id="btn-ir-login">Entrar</button></p>
+    </section>
+    <div class="lg-msg" id="lg-msg" aria-live="polite"></div>
   </div>
 </div>
 <div class="lg-modal" id="modal-app" hidden>
@@ -667,6 +693,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const SITE_URL = 'https://amizarte.github.io/site-amizarte-/';
 const GRUPO_URL = 'https://www.instagram.com/amizarte.pagina';
 const ADMIN_FUNCTION_URL = SUPABASE_URL + '/functions/v1/admin-menbros';
+const OWN_DELETE_URL = SUPABASE_URL + '/functions/v1/excluir-proprio-perfil';
 
 let ARTISTAS = [];
 let ITENS = [];
@@ -675,6 +702,8 @@ let eventoEditando = null;
 let souAdmin = false;
 let usuario = null;     /* quem está logado */
 let meuArtista = null;  /* o perfil de artista dessa pessoa */
+let criandoPerfilPromise = null;
+let erroCadastroPerfil = null;
 
 const MSG_WPP = 'Oi, vi seu trabalho no site Amizarte e quero saber mais!';
 function urlLink(valor) {
@@ -763,15 +792,40 @@ async function carregarDados() {
   EVENTOS = erroEventos ? [] : (evs || []).map(normEvento).filter(Boolean);
 }
 
+function normalizaSlugPerfil(valor) {
+  return String(valor || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48).replace(/-+$/g, '');
+}
+
+function mensagemErroCadastro(err) {
+  const m = String((err && err.message) || err || '');
+  if (/signups? not allowed|signup is disabled|sign up is disabled/i.test(m)) return 'O cadastro público ainda está desativado nas configurações do Supabase.';
+  if (/duplicate key|unique constraint|already exists/i.test(m)) return 'Esse endereço de perfil já está em uso. Escolha outro.';
+  if (/row-level security|permission denied|violates/i.test(m)) return 'O Supabase bloqueou a criação do perfil. Confira se a migração de cadastro foi aplicada.';
+  return m || 'Não foi possível concluir o cadastro.';
+}
+
 async function descobreUsuario() {
   const { data } = await db.auth.getSession();
   usuario = data.session ? data.session.user : null;
   meuArtista = null;
+  erroCadastroPerfil = null;
   if (usuario) {
-    const { data: eu } = await db.from('artistas').select('id').eq('user_id', usuario.id).maybeSingle();
-    if (eu) meuArtista = ARTISTAS.find(a => a.id === eu.id) || null;
+    const { data: eu, error: erroPerfil } = await db.from('artistas').select('*').eq('user_id', usuario.id).maybeSingle();
+    if (erroPerfil) erroCadastroPerfil = erroPerfil.message;
+    if (eu) {
+      const artista = normArtista(eu);
+      const pos = ARTISTAS.findIndex(a => String(a.id) === String(eu.id));
+      if (pos >= 0) ARTISTAS[pos] = artista; else ARTISTAS.push(artista);
+      meuArtista = artista;
+    }
     const { data: adminRegistro } = await db.from('admin_usuarios').select('user_id').eq('user_id', usuario.id).maybeSingle();
     souAdmin = !!adminRegistro;
+  } else {
+    souAdmin = false;
   }
 }
 
@@ -853,7 +907,7 @@ function desenhaMenu() {
     ...(usuario ? [{ k: 'admin', nome: 'Membros', href: '#/admin', on: r.tipo === 'admin' }] : []),
     meuArtista
       ? { k: 'perfil', nome: 'Meu perfil', href: '#/artista/' + slugEu + '/feed', on: r.tipo === 'artista' && r.artista && r.artista.slug === slugEu }
-      : (usuario ? { k: 'perfil', nome: 'Sair', href: '#', id: 'btn-sair' } : { k: 'perfil', nome: 'Entrar', href: '#', id: 'btn-entrar' })
+      : (usuario ? (souAdmin ? { k: 'perfil', nome: 'Sair', href: '#', id: 'btn-sair' } : { k: 'perfil', nome: 'Concluir perfil', href: '#', id: 'btn-concluir-perfil' }) : { k: 'perfil', nome: 'Entrar', href: '#', id: 'btn-entrar' })
   ];
   document.getElementById('menu').innerHTML =
     `<a class="logo-btn" href="#/feed" data-label="Amizarte" aria-label="Amizarte, página inicial">a</a>` +
@@ -1254,17 +1308,70 @@ function redesenha() {
   const b = document.getElementById('busca'); if (b) b.value = estado.q;
   desenhaConteudo();
 }
-function abreLogin() {
+function mudaAuthModo(modo) {
+  const entrar = modo === 'entrar';
+  document.getElementById('auth-entrar').hidden = !entrar;
+  document.getElementById('auth-cadastro').hidden = entrar;
   msgLogin.textContent = '';
+  if (entrar) document.getElementById('lg-email').focus();
+  else document.getElementById('cd-nome').focus();
+}
+function abreLogin() {
+  mudaAuthModo('entrar');
   modalLogin.hidden = false;
-  document.getElementById('lg-email').focus();
+}
+function abreCadastro() {
+  mudaAuthModo('cadastro');
+  modalLogin.hidden = false;
 }
 function fechaLogin() { modalLogin.hidden = true; }
 
 document.addEventListener('click', async e => {
   if (e.target.closest('#btn-entrar')) { e.preventDefault(); abreLogin(); return; }
-  if (e.target.closest('#lg-cancelar') || e.target === modalLogin) { fechaLogin(); return; }
+  if (e.target.closest('#btn-ir-cadastro')) { e.preventDefault(); abreCadastro(); return; }
+  if (e.target.closest('#btn-ir-login')) { e.preventDefault(); abreLogin(); return; }
+  if (e.target.closest('#lg-cancelar') || e.target.closest('#lg-cancelar-cadastro') || e.target === modalLogin) { fechaLogin(); return; }
+  if (e.target.closest('#btn-concluir-perfil')) {
+    e.preventDefault();
+    await descobreUsuario();
+    if (meuArtista) { iniciar(); return; }
+    alert(erroCadastroPerfil ? mensagemErroCadastro(erroCadastroPerfil) : 'Esta conta ainda não tem um perfil público associado.');
+    return;
+  }
   if (e.target.closest('#btn-sair')) { e.preventDefault(); await db.auth.signOut(); return; }
+  if (e.target.closest('#btn-excluir-proprio-perfil')) {
+    e.preventDefault();
+    if (!usuario || !meuArtista) return;
+    const confirma = window.prompt('Esta ação apaga seu perfil, suas publicações, eventos, imagens e sua conta de acesso. Para confirmar, digite EXCLUIR.');
+    if (confirma !== 'EXCLUIR') return;
+    const btn = e.target.closest('#btn-excluir-proprio-perfil');
+    const { data: sessao } = await db.auth.getSession();
+    if (!sessao.session) { alert('Sua sessão expirou. Entre novamente e tente outra vez.'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Excluindo...';
+    try {
+      const resp = await fetch(OWN_DELETE_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + sessao.session.access_token
+        },
+        body: '{}'
+      });
+      const json = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(json.error || 'Não foi possível excluir a conta.');
+      await db.auth.signOut();
+      alert('Seu perfil e sua conta foram excluídos.');
+      location.hash = '#/feed';
+      location.reload();
+    } catch (err) {
+      alert('Não foi possível concluir a exclusão: ' + String(err.message || err));
+      btn.disabled = false;
+      btn.textContent = 'Excluir meu perfil e minha conta';
+    }
+    return;
+  }
 
   if (e.target.closest('#btn-admin-criar')) {
     const msg = document.getElementById('adm-msg'); const btn = e.target.closest('#btn-admin-criar');
@@ -1339,8 +1446,11 @@ document.addEventListener('click', async e => {
     if (!meuArtista) return;
     const a = meuArtista;
     const ig = document.getElementById('ed-insta').value.trim();
+    const slugNovo = normalizaSlugPerfil(document.getElementById('ed-slug').value);
+    if (!slugNovo || slugNovo.length < 3) { msg.textContent = 'O endereço precisa ter pelo menos 3 caracteres válidos.'; return; }
     const dados = {
       nome: document.getElementById('ed-nome').value.trim() || 'Sem nome',
+      slug: slugNovo,
       bio: document.getElementById('ed-bio').value.trim(),
       instagram: ig,
       links: [1,2,3,4].map(n => ({ nome: document.getElementById('ed-link-nome-'+n).value.trim(), url: urlLink(document.getElementById('ed-link-url-'+n).value) })).filter(x => x.nome && x.url),
@@ -1348,13 +1458,21 @@ document.addEventListener('click', async e => {
       whatsapp: a.whatsapp || '',
       cor: corEsc || a.cor
     };
+    if (slugNovo.toLowerCase() !== String(a.slug || '').toLowerCase()) {
+      const { data: ocupado, error: erroSlug } = await db.from('artistas').select('id').ilike('slug', slugNovo).neq('id', a.id).maybeSingle();
+      if (erroSlug) { msg.textContent = 'Não consegui verificar esse endereço: ' + erroAmigavel(erroSlug); return; }
+      if (ocupado) { msg.textContent = 'Esse endereço de perfil já está em uso. Escolha outro.'; return; }
+    }
     msg.textContent = 'Salvando...';
     const { error } = await db.from('artistas').update(dados).eq('id', a.id);
     if (error) { msg.textContent = 'Não deu certo: ' + erroAmigavel(error); return; }
-    a.nome = dados.nome; a.bio = dados.bio; a.instagram = dados.instagram; a.links = dados.links; a.loja_url = dados.loja_url; a.whatsapp = dados.whatsapp; a.cor = dados.cor;
+    const slugAntigo = a.slug;
+    a.nome = dados.nome; a.slug = dados.slug; a.bio = dados.bio; a.instagram = dados.instagram; a.links = dados.links; a.loja_url = dados.loja_url; a.whatsapp = dados.whatsapp; a.cor = dados.cor;
     a.arroba = ig ? (ig.startsWith('@') ? ig : '@' + ig) : '';
+    const abaAtual = rota().aba || 'feed';
     fechaModal();
-    redesenha();
+    if (slugAntigo !== dados.slug) location.hash = '#/artista/' + encodeURIComponent(dados.slug) + '/' + abaAtual;
+    else redesenha();
     return;
   }
 
@@ -1523,7 +1641,10 @@ function abreModalPerfil() {
     <input type="file" id="arq-perfil" accept="image/*" hidden>
     <div class="ed-msg" id="msg-foto"></div>
     <label for="ed-nome">Nome</label>
-    <input type="text" id="ed-nome" value="${esc(a.nome)}">
+    <input type="text" id="ed-nome" maxlength="100" value="${esc(a.nome)}">
+    <label for="ed-slug">Endereço do perfil</label>
+    <input type="text" id="ed-slug" maxlength="48" value="${esc(a.slug)}" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+    <small>Use letras sem acento, números e hífens.</small>
     <label for="ed-bio">Sobre você</label>
     <textarea id="ed-bio" rows="3">${esc(a.bio)}</textarea>
     <label for="ed-insta">Instagram (ex.: @seunome)</label>
@@ -1536,7 +1657,10 @@ function abreModalPerfil() {
       <button class="btn" type="button" id="btn-salvar-perfil">Salvar</button>
       <button class="btn suave" type="button" data-fechar-modal>Cancelar</button>
     </div>
-    <div class="ed-msg" id="msg-perfil"></div>`);
+    <div class="ed-msg" id="msg-perfil"></div>
+    <hr>
+    <p class="aviso">Excluir seu perfil remove também suas publicações, eventos, imagens e a conta de acesso. Essa ação não pode ser desfeita.</p>
+    <div class="lg-botoes"><button class="btn suave" type="button" id="btn-excluir-proprio-perfil">Excluir meu perfil e minha conta</button></div>`);
 }
 
 function abreModalEvento(evento = null) {
@@ -1652,8 +1776,43 @@ document.getElementById('form-login').addEventListener('submit', async e => {
     password: document.getElementById('lg-senha').value
   });
   if (error) { msgLogin.textContent = 'Não deu certo: ' + error.message; return; }
+  await descobreUsuario();
+  if (erroCadastroPerfil) { msgLogin.textContent = 'Você entrou, mas não consegui carregar seu perfil: ' + mensagemErroCadastro(erroCadastroPerfil); return; }
   document.getElementById('form-login').reset();
   fechaLogin();
+  iniciar();
+});
+
+document.getElementById('form-cadastro').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nome = document.getElementById('cd-nome').value.trim();
+  const slug = normalizaSlugPerfil(document.getElementById('cd-slug').value);
+  const bio = document.getElementById('cd-bio').value.trim();
+  const email = document.getElementById('cd-email').value.trim();
+  const password = document.getElementById('cd-senha').value;
+  if (!nome) { msgLogin.textContent = 'Informe seu nome público.'; return; }
+  if (slug.length < 3) { msgLogin.textContent = 'O endereço do perfil precisa ter pelo menos 3 caracteres válidos.'; return; }
+  if (password.length < 8) { msgLogin.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+  msgLogin.textContent = 'Verificando o endereço do perfil...';
+  const { data: ocupado, error: erroBusca } = await db.from('artistas').select('id').ilike('slug', slug).maybeSingle();
+  if (erroBusca) { msgLogin.textContent = 'Não consegui verificar o endereço: ' + erroAmigavel(erroBusca); return; }
+  if (ocupado) { msgLogin.textContent = 'Esse endereço já está em uso. Escolha outro.'; return; }
+  msgLogin.textContent = 'Criando sua conta...';
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { amizarte_public_signup: true, amizarte_nome: nome, amizarte_slug: slug, amizarte_bio: bio } }
+  });
+  if (error) { msgLogin.textContent = 'Não deu certo: ' + mensagemErroCadastro(error); return; }
+  document.getElementById('form-cadastro').reset();
+  if (data.session) {
+    await descobreUsuario();
+    if (erroCadastroPerfil) { msgLogin.textContent = 'A conta foi criada, mas o perfil não pôde ser concluído: ' + mensagemErroCadastro(erroCadastroPerfil); return; }
+    fechaLogin();
+    iniciar();
+    return;
+  }
+  msgLogin.textContent = 'Cadastro criado. Verifique seu e-mail e confirme a conta; depois, entre para acessar e editar seu perfil.';
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaLogin(); });
