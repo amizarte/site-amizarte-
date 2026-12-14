@@ -1814,7 +1814,15 @@ document.getElementById('form-cadastro').addEventListener('submit', async e => {
     iniciar();
     return;
   }
-  msgLogin.textContent = 'Cadastro criado. Verifique seu e-mail e confirme a conta; depois, entre para acessar e editar seu perfil.';
+  const { error: erroEntradaAutomatica } = await db.auth.signInWithPassword({ email, password });
+  if (!erroEntradaAutomatica) {
+    await descobreUsuario();
+    if (erroCadastroPerfil) { msgLogin.textContent = 'A conta foi criada, mas o perfil não pôde ser concluído: ' + mensagemErroCadastro(erroCadastroPerfil); return; }
+    fechaLogin();
+    iniciar();
+    return;
+  }
+  msgLogin.textContent = 'Cadastro criado e aprovado! Você já pode entrar e editar seu perfil.';
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaLogin(); });
