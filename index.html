@@ -1343,9 +1343,9 @@ document.addEventListener('click', async e => {
   if (e.target.closest('#btn-sair')) { e.preventDefault(); await db.auth.signOut(); return; }
   if (e.target.closest('#btn-excluir-proprio-perfil')) {
     e.preventDefault();
-    if (!usuario || !meuArtista) return;
-    const confirma = window.prompt('Esta ação apaga seu perfil, suas publicações, eventos, imagens e sua conta de acesso. Para confirmar, digite EXCLUIR.');
-    if (confirma !== 'EXCLUIR') return;
+    if (!usuario || !meuArtista) { alert('Não encontrei uma sessão ativa para excluir este perfil. Entre novamente e tente outra vez.'); return; }
+    const confirma = window.confirm('Excluir definitivamente seu perfil, publicações, eventos, imagens e conta de acesso?');
+    if (!confirma) return;
     const btn = e.target.closest('#btn-excluir-proprio-perfil');
     const { data: sessao } = await db.auth.getSession();
     if (!sessao.session) { alert('Sua sessão expirou. Entre novamente e tente outra vez.'); return; }
