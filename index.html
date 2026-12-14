@@ -803,7 +803,9 @@ function normalizaSlugPerfil(valor) {
 function mensagemErroCadastro(err) {
   const m = String((err && err.message) || err || '');
   if (/signups? not allowed|signup is disabled|sign up is disabled/i.test(m)) return 'O cadastro público ainda está desativado nas configurações do Supabase.';
-  if (/duplicate key|unique constraint|already exists/i.test(m)) return 'Esse endereço de perfil já está em uso. Escolha outro.';
+  if (/already registered|user already exists|email.*(?:already|exist)|(?:already|exist).*email|duplicate key.*(?:email|users_email_key)|users_email_key/i.test(m)) return 'Este e-mail já tem uma conta. Use “Entrar” com ele ou escolha outro e-mail.';
+  if (/artistas_slug_key|slug.*(?:already|exist|duplicate)|(?:already|exist|duplicate).*slug|endereço do perfil/i.test(m)) return 'Esse endereço de perfil já está em uso. Escolha outro.';
+  if (/duplicate key|unique constraint|already exists/i.test(m)) return 'Algum dado do cadastro já está em uso. Confira o e-mail e o endereço do perfil e tente novamente.';
   if (/row-level security|permission denied|violates/i.test(m)) return 'O Supabase bloqueou a criação do perfil. Confira se a migração de cadastro foi aplicada.';
   return m || 'Não foi possível concluir o cadastro.';
 }
